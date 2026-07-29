@@ -8,7 +8,7 @@ const { pickFiles, pickDirectory } = useFilePick();
 </script>
 
 <template>
-  <div class="dropzone-slim">
+  <div class="dropzone-slim liquid-glass">
     <div class="dropzone-slim__row">
       <ElText type="info" size="small">
         文件 {{ store.entries.length }} 项<span v-if="store.loading"> · 加载中…</span>
@@ -32,8 +32,8 @@ const { pickFiles, pickDirectory } = useFilePick();
 
 <style scoped>
 .dropzone-slim {
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px 14px;
+  border-radius: 16px;
 }
 .dropzone-slim__row {
   display: flex;

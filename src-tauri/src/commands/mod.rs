@@ -8,4 +8,4 @@ pub mod undo;
 pub use execute::execute;
 pub use load::load_files;
 pub use preview::preview;
-pub use undo::{load_history, undo};
+pub use undo::{delete_history, load_history, undo};

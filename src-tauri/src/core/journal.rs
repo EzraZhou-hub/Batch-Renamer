@@ -80,6 +80,33 @@ pub fn find_transaction(app: &AppHandle, tx_id: &str) -> Result<Option<Transacti
     Ok(load_all_transactions(app)?.into_iter().find(|tx| tx.id == tx_id))
 }
 
+/// 按 ID 删除单条事务日志文件（仅删除日志，不触碰磁盘上已重命名的实际文件）。
+///
+/// 通过读取文件内容比对 `id`（而非依赖文件名），避免文件名被篡改时误删他者。
+/// 未找到对应记录时静默返回（幂等）。
+pub fn delete_transaction(app: &AppHandle, tx_id: &str) -> Result<()> {
+    let dir = app.path().app_data_dir()?.join("logs");
+    if !dir.exists() {
+        return Ok(());
+    }
+    for entry in std::fs::read_dir(&dir)? {
+        let entry = entry?;
+        let path: PathBuf = entry.path();
+        if !is_tx_json(&path) {
+            continue;
+        }
+        if let Ok(content) = std::fs::read_to_string(&path) {
+            if let Ok(tx) = serde_json::from_str::<TransactionLog>(&content) {
+                if tx.id == tx_id {
+                    std::fs::remove_file(&path)?;
+                    return Ok(());
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 fn is_tx_json(path: &Path) -> bool {
     path.extension().and_then(|e| e.to_str()) == Some("json")
         && path

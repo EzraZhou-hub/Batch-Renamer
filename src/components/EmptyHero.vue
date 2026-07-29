@@ -10,7 +10,7 @@ const { pickFiles, pickDirectory } = useFilePick();
 <template>
   <div class="empty-hero">
     <ParticleField :active="true" />
-    <div class="empty-hero__hint glass glass--strong" :class="{ 'drop-active': dragOver }">
+    <div class="empty-hero__hint liquid-glass" :class="{ 'drop-active': dragOver }">
       <ElText class="text-bright" style="font-size: 26px; font-weight: 700">
         批量重命名
       </ElText>

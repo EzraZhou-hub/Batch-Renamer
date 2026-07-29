@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { ElButton, ElDrawer, ElCard, ElEmpty, ElTag, ElText, ElMessage } from "element-plus";
+import { ElButton, ElDrawer, ElCard, ElEmpty, ElTag, ElText, ElMessage, ElMessageBox } from "element-plus";
 import { useRenamerStore } from "../stores/renamer";
 import { useFileDrop } from "../composables/useFileDrop";
 import DropZone from "./DropZone.vue";
@@ -51,6 +51,24 @@ async function onUndo(txId: string) {
     ElMessage.success(`撤销完成：成功 ${res.success}，失败 ${res.failed}`);
   } catch (e) {
     ElMessage.error(`撤销失败：${e}`);
+  }
+}
+
+async function onDelete(txId: string) {
+  try {
+    await ElMessageBox.confirm(
+      "删除后将无法通过该记录撤销对应的重命名，确定删除？",
+      "删除历史记录",
+      { confirmButtonText: "删除", cancelButtonText: "取消", type: "warning" },
+    );
+  } catch {
+    return; // 用户取消
+  }
+  try {
+    await store.deleteTx(txId);
+    ElMessage.success("已删除该历史记录");
+  } catch (e) {
+    ElMessage.error(`删除失败：${e}`);
   }
 }
 </script>
@@ -104,6 +122,7 @@ async function onUndo(txId: string) {
             <ElTag v-if="tx.undone" size="small" effect="plain" type="info">已撤销</ElTag>
             <ElTag v-else size="small" effect="plain">已执行</ElTag>
             <ElButton size="small" :disabled="tx.undone" @click="onUndo(tx.id)">撤销</ElButton>
+            <ElButton size="small" text type="info" @click="onDelete(tx.id)">删除</ElButton>
           </div>
         </div>
       </ElCard>

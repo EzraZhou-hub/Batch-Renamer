@@ -86,6 +86,12 @@ export const useRenamerStore = defineStore("renamer", () => {
     return result;
   }
 
+  /** 删除指定事务的历史日志记录（仅删除日志，不影响已重命名的实际文件）。 */
+  async function deleteTx(txId: string) {
+    await invoke("delete_history", { tx_id: txId });
+    await loadHistory();
+  }
+
   function addRule(rule: Rule) {
     rules.value.push(rule);
   }
@@ -117,6 +123,7 @@ export const useRenamerStore = defineStore("renamer", () => {
     executeRename,
     loadHistory,
     undoTx,
+    deleteTx,
     addRule,
     removeRule,
     moveRule,

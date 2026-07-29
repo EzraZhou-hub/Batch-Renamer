@@ -1,6 +1,8 @@
 use tauri::AppHandle;
 
-use crate::core::journal::{find_transaction, load_all_transactions, save_transaction, TransactionLog};
+use crate::core::journal::{
+    delete_transaction, find_transaction, load_all_transactions, save_transaction, TransactionLog,
+};
 use crate::error::{AppError, Result};
 
 use super::execute::{rename_with_fallback, ExecuteResult};
@@ -41,4 +43,10 @@ pub fn undo(app: AppHandle, tx_id: String) -> Result<ExecuteResult> {
         failed,
         tx_id: tx.id.clone(),
     })
+}
+
+/// 删除指定事务的历史日志记录（仅删除日志，不影响磁盘上已重命名的文件）。
+#[tauri::command(rename_all = "snake_case")]
+pub fn delete_history(app: AppHandle, tx_id: String) -> Result<()> {
+    delete_transaction(&app, &tx_id)
 }
